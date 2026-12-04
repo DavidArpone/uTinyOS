@@ -3,7 +3,7 @@
 #include "freertos/idf_additions.h"
 #include <stdio.h>
 #include <string.h>
-
+#include "esp_log.h"
 
 #include "uEvents.h"
 #include "uWifiManager.h"
@@ -32,19 +32,9 @@ typedef struct{
 #define uHTTP_STARTUP	true
 #define uNVS_STARTUP	true
 
-static genericDriverNVS uBLOP = {
-	
-	.event = uNVS_SUCCESS
-	
+genericDriverNVS blopNVS = {
+	.event = uNVS_START,
 };
-
-static genericDriverNVS uBLOPREAD = {
-	
-	.event = uNVS_START
-	
-};
-
-
 
 TaskHandle_t handlers[25] = {
 	NULL
@@ -52,6 +42,19 @@ TaskHandle_t handlers[25] = {
 
 uModuleItem uModulesArray[] = {
 	
+	{ { 
+		"uDriverNVS",
+		uDriverNVS,
+		task_uDriverNVS,
+		&handlers[uNVS_VECT],
+		&blopNVS,
+		2048,
+		24,
+		tskNO_AFFINITY,
+		NULL
+	},
+	uNVS_STARTUP
+ 	},
 	{ {
 		 "uWifi", 
 		 uWIFI, 
@@ -63,8 +66,7 @@ uModuleItem uModulesArray[] = {
 		 0, 
 		 &uT2uWM 
 	}, 
-	 uWIFI_STARTUP
- 
+	uWIFI_STARTUP
  	}, 
 	{ { 
 		"uHTTPServer",
@@ -78,100 +80,10 @@ uModuleItem uModulesArray[] = {
 		NULL
 	},
 	uHTTP_STARTUP
- 	}, 
-	{ { 
-		"uDriverNVS",
-		uDriverNVS,
-		task_uDriverNVS,
-		&handlers[uNVS_VECT],
-		&uBLOPREAD,
-		2048,
-		24,
-		tskNO_AFFINITY,
-		NULL
-	},
-	uNVS_STARTUP
  	}
 	
 };
 
-uEventsType uBLOP_STATE(){
-	
-	return uBLOP.event;
-	
-}
-
-uEventsType uBLOPREAD_STATE(){
-	
-	return uBLOPREAD.event;
-	
-}
-
-uEventsType uBLOP_CHANGE_STATE(){
-	
-	uBLOP.event = uNVS_SAVE;
-	
-	return uBLOP.event;
-}
-
-uEventsType uBLOPREAD_CHANGE_STATE(){
-		
-	uBLOPREAD.event = uNVS_READ;
-	
-	return uBLOP.event;
-	
-}
-
-void saveBlop(genericDriverNVS blop){
-	
-	uBLOP = blop;	
-	
-	uTaskConfig_t nvs = {
-
-		"uModuleManager",
-		uModuleManger,
-		task_uDriverNVS,
-		NULL,
-		&uBLOP,
-		2048,
-		23,
-		tskNO_AFFINITY,
-		NULL,
-		
-	};
-	
-	uTask_create(nvs);
-	
-}
-
-void readBlop(genericDriverNVS blop){
-	
-	uBLOPREAD = blop;
-	
-	uTaskConfig_t nvs = {
-
-		"uModuleManager",
-		uModuleManger,
-		task_uDriverNVS,
-		NULL,
-		&uBLOPREAD,
-		2048,
-		23,
-		tskNO_AFFINITY,
-		NULL,
-			
-	};
-		
-	uTask_create(nvs);
-	
-	
-}
-
-saveCell getBLOP(){
-	
-	return uBLOPREAD.saveCell;
-	
-}
 
 void uModuleManagerStartUp(){
 	
@@ -179,6 +91,7 @@ void uModuleManagerStartUp(){
 		
 		if(uModulesArray[i].initOnStart == true){
 			
+			ESP_LOGI("uMODULE", "LEVANTANDO MODULO: %s", uModulesArray[i].module.name);
 			
 			uTask_create(uModulesArray[i].module);
 			

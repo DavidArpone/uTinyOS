@@ -5,6 +5,7 @@ idf_component_register(
 			"include"
 		
 		REQUIRES
+			log
 			uEvents
 			uTaskManager
 			uWifiManager

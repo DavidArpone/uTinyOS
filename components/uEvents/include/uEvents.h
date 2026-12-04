@@ -63,9 +63,7 @@ typedef struct{
 
 typedef struct{
 	
-	uEventsType event;
 	char key[25];
-	
 	
 	union {	
 		char value[25];
@@ -77,6 +75,7 @@ typedef struct{
 typedef struct{
 	
 	uEventsType event;
+	TaskHandle_t taskHandler;
 	char label[12];
 	saveCell saveCell;
 	

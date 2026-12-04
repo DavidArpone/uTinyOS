@@ -1,6 +1,7 @@
 #include "uTinyOS.h"
 
 #include "freertos/idf_additions.h"
+#include "freertos/projdefs.h"
 #include "portmacro.h"
 
 #include "uEvents.h"
@@ -8,6 +9,8 @@
 #include "uModuleManager.h"
 #include "uSpiffs.h"
 #include "esp_log.h"
+#include <stdlib.h>
+#include <string.h>
 
 static void uTinyOS(void * pvParameters);
 static void handler_uWIFI(void * pvParameters);
@@ -62,11 +65,11 @@ void uTinyOS(void *pvParameters){
 	
 	genericQueueStruct argument;
 	
-	genericQueueStruct *argumentTask = malloc(sizeof(genericQueueStruct));
-	
 	while(true){
 		
 		xQueueReceive(uM2uT, &argument, portMAX_DELAY);
+		
+		genericQueueStruct *argumentTask = malloc(sizeof(genericQueueStruct));
 		
 		*argumentTask = argument;
 		
@@ -113,6 +116,7 @@ void uTinyOS(void *pvParameters){
 				break;
 				
 			default:
+				free(argumentTask);
 				break;
 			
 		}
@@ -162,7 +166,7 @@ void handler_uWIFI(void * pvParameters){
 		
 	switch (argument->event) {
 	
-		case uWifi_SUCCESCREDENTIALS:
+		case uWifi_SUCCESCREDENTIALS: {
 			
 			credentials c = argument->config.wifiCred;
 			
@@ -175,47 +179,43 @@ void handler_uWIFI(void * pvParameters){
 				
 			};
 			
-			while(uBLOP_STATE() != uNVS_SUCCESS){
-				
-				vTaskDelay(1000/portTICK_PERIOD_MS);
-				
-			}
+			uTaskConfig_t module = uModulesArray[uNVS_VECT].module;
 			
-			uBLOP_CHANGE_STATE();
+			module.owner = uTINYOS;
+			module.parameters = &blop;
 			
-			saveBlop(blop);
-		
+			uTask_create(module);
+			
 			break;
+		
+		}
+		
+		case uWifi_START: {
 			
-		case uWifi_START:
-			
-			genericDriverNVS blopREAD = {
+			genericDriverNVS blop = {
 				
 				.event = uNVS_READ,
+				.taskHandler = xTaskGetCurrentTaskHandle(),
 				.label = "WiFi_Cred",
 				.saveCell.key = "Cred"
 				
 			};
 			
-			while(uBLOPREAD_STATE() != uNVS_SUCCESS){
-							
-				vTaskDelay(1000/portTICK_PERIOD_MS);
+			uTaskConfig_t module = uModulesArray[uNVS_VECT].module;
+						
+			module.owner = uTINYOS;
+			module.parameters = &blop;
+			
+			uTask_create(module);
+			
+			ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+			
+			
+			if(blop.event == uNVS_SUCCESS && blop.saveCell.body.credentials.ssid[0] != '\0'){
 				
-			}
-			
-			uBLOPREAD_CHANGE_STATE();
-			
-			readBlop(blopREAD);
-			
-			while(uBLOPREAD_STATE() == uNVS_READ){
-										
-				vTaskDelay(1000/portTICK_PERIOD_MS);
+				ESP_LOGI("START", "Leyendo CRED");
 				
-			}
-			
-			if(uBLOPREAD_STATE() == uNVS_SUCCESS){
-				
-				credentials c = getBLOP().body.credentials;
+				credentials c = blop.saveCell.body.credentials;
 				
 				genericQueueStruct wifiConnect = {
 					
@@ -229,6 +229,8 @@ void handler_uWIFI(void * pvParameters){
 				xQueueSend(*(uModulesArray[uWIFI_VECT].module.uTOSQueue), &wifiConnect, 0);
 				
 			}else{
+				
+				ESP_LOGI("START", "Creando AP");
 				
 				genericQueueStruct wifiAP = {
 					
@@ -245,6 +247,7 @@ void handler_uWIFI(void * pvParameters){
 			
 		
 			break;
+		}
 		
 		default:
 			break;
