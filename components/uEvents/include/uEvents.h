@@ -2,7 +2,8 @@
 
 #include "esp_event_base.h"
 #include "freertos/idf_additions.h"
-
+#include <stdint.h>
+#include <stddef.h>
 
 typedef enum{
 
@@ -10,9 +11,9 @@ typedef enum{
 	uWifi_SUCCESCREDENTIALS,
 	uWifi_CONNECT,
 	uWifi_AP,
-	
+
 	uHTTP_POSTCRED,
-	
+
 	uNVS_START,
 	uNVS_READ,
 	uNVS_SAVE,
@@ -22,8 +23,15 @@ typedef enum{
 	uNVS_SUCCESS_INIT,
 	uNVS_SUCCESS,
 
+	uOTA_START,
+	uOTA_BEGIN,
+	uOTA_CHUNK,
+	uOTA_END,
+	uOTA_DONE,
+	uOTA_FAIL,
+
 	uEVENTS_DEFAULT
-	
+
 } uEventsType;
 
 typedef enum{
@@ -34,9 +42,10 @@ typedef enum{
 	uModuleManger,
 	uTaskManager,
 	uDriverNVS,
-	
+	uOTA,
+
 	uModules_DEFAULT
-	
+
 } uModulesDefined;
 
 
@@ -46,40 +55,50 @@ typedef struct{
 	char psw[64];
 } credentials;
 
+
 typedef struct{
-	
+
+	uint8_t* data;
+	size_t size;
+
+} ota_data;
+
+typedef struct{
+
 	uEventsType event;
 	uModulesDefined sender;
 	uModulesDefined reciver;
-	
+
 	union{
-			
+
 		bool trash;
 		credentials wifiCred;
-		
+		ota_data ota;
+
 	} config;
-	
+
 } genericQueueStruct;
 
 typedef struct{
-	
+
 	uEventsType event;
 	char key[25];
-	
-	
-	union {	
+
+
+	union {
 		char value[25];
-		credentials credentials;	
+		credentials credentials;
+
 	} body;
 
 } saveCell;
 
 typedef struct{
-	
+
 	uEventsType event;
 	char label[12];
 	saveCell saveCell;
-	
+
 } genericDriverNVS;
 
 extern QueueHandle_t uM2uT; //uModule to uTinyOS -> All meesages to uTinyOS is by this queue

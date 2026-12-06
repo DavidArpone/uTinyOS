@@ -9,14 +9,16 @@
 #define uWIFI_VECT 		0
 #define uHTTP_VECT		1
 #define uNVS_VECT 		2
+#define uOTA_VECT 		3
 
-#define MODULES			3
+
+#define MODULES			4
 
 typedef struct {
-	
+
 	uTaskConfig_t module;
 	bool initOnStart;
-	
+
 } uModuleItem;
 
 extern uModuleItem uModulesArray[];

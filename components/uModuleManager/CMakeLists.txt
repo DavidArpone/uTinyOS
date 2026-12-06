@@ -1,9 +1,9 @@
 idf_component_register(
 		SRCS "uModuleManager.c"
-		
-		INCLUDE_DIRS 
+
+		INCLUDE_DIRS
 			"include"
-		
+
 		REQUIRES
 			uEvents
 			uTaskManager
@@ -11,5 +11,5 @@ idf_component_register(
 			uHTTPServer
 			uTinyOS
 			uDriverNVS
+			uOTAManager
 )
-
