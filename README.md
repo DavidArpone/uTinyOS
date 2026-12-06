@@ -50,6 +50,7 @@ uTinyOS/
 │
 └── spiffs/
     ├── index.html
+    ├── ota.html
     ├── style.css
     └── app.js
 ```
