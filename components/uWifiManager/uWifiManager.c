@@ -46,7 +46,7 @@ void uWifi_init(void *pvParameters){
 		wifi_event_task,
 		&uWifiHandlers[0],
 		NULL,
-		2048,
+		8096,
 		23,
 		0,
 		NULL
@@ -111,10 +111,16 @@ static void wifi_connect(credentials wifi){
 	strlcpy((char*)wifi_config.sta.ssid, wifi.ssid, sizeof(wifi_config.sta.ssid));
 	strlcpy((char*)wifi_config.sta.password, wifi.psw, sizeof(wifi_config.sta.password));
 		
-	esp_wifi_set_mode(WIFI_MODE_APSTA);
-	esp_wifi_set_config(WIFI_IF_STA, &wifi_config);
-		
-	esp_wifi_start();
+	esp_err_t err;
+
+    err = esp_wifi_set_mode(WIFI_MODE_APSTA);
+    ESP_LOGI("WIFI", "SET MODE: %s", esp_err_to_name(err));
+
+    err = esp_wifi_set_config(WIFI_IF_STA, &wifi_config);
+    ESP_LOGI("WIFI", "SET CONFIG: %s", esp_err_to_name(err));
+
+    err = esp_wifi_start();
+    ESP_LOGI("WIFI", "START: %s", esp_err_to_name(err));
 	
 	return;
 }
@@ -159,6 +165,9 @@ static void wifi_retry(int retry){
 
 static void wifi_event_handler(void *arg, esp_event_base_t event_base, int32_t event_id, void *event_data){
 	//The event handler send through the queue the event to the wifi Task
+	
+	ESP_LOGI("WIFI_HANDLER", "Event ID: %" PRId32, event_id);
+	
 	wifiQueue msg = {
 		
 		.eventBase = event_base,
@@ -183,7 +192,7 @@ static void wifi_event_handler(void *arg, esp_event_base_t event_base, int32_t e
 	
 	switch (event_id) {
 	
-		case WIFI_EVENT_STA_START:
+		case WIFI_EVENT_STA_START:			 
 		case WIFI_EVENT_STA_CONNECTED:
 		case WIFI_EVENT_STA_DISCONNECTED:
 		case WIFI_EVENT_STA_STOP:
@@ -213,42 +222,54 @@ void wifi_event_task(void *pvParameters){
 		switch (taskQueue.eventId) {
 						
 			case WIFI_EVENT_STA_START:
-			
-				esp_wifi_connect();
+				ESP_LOGI("WIFI_TASK", "STA START recibido");
+
+			    esp_err_t err = esp_wifi_connect();
+
+			    ESP_LOGI("WIFI_TASK", "esp_wifi_connect: %s", esp_err_to_name(err));
+						 
 				retry = 18;
 				break;		
 				
 			case WIFI_EVENT_STA_CONNECTED:
 				
+				ESP_LOGI("WIFI", "EVENT_STA_CONNECTED");
 				wifi_status_flag = WIFI_STA;
 			
 				break;
 				
 			case WIFI_EVENT_STA_DISCONNECTED:
 				
+				ESP_LOGW("WIFI_TASK", "STA DISCONNECTED. Reason: %d",
+			             taskQueue.data.sta_disconnected.reason);
+			
 				switch (taskQueue.data.sta_disconnected.reason) {
 											
 					case WIFI_REASON_NO_AP_FOUND:
 					
 						//AP no found
+						ESP_LOGI("WIFI", "WIFI_ERR");
 						wifi_retry(retry--);	
 						break;
 					
 					case WIFI_REASON_HANDSHAKE_TIMEOUT:
 												
 						//handshake fail
+						ESP_LOGI("WIFI", "WIFI_ERR");
 						wifi_retry(retry--);	
 						break;
 						
 					case WIFI_REASON_BEACON_TIMEOUT:
 						
 						//Router no listen
+						ESP_LOGI("WIFI", "WIFI_ERR");
 						wifi_retry(retry--);	
 						break;
 					
 					case WIFI_REASON_ASSOC_FAIL:
 						
 						//Assoc fail
+						ESP_LOGI("WIFI", "WIFI_ERR");
 						wifi_retry(retry--);	
 						break;
 					
@@ -261,12 +282,14 @@ void wifi_event_task(void *pvParameters){
 					case WIFI_REASON_AUTH_FAIL:
 											
 						//Password fail
+						ESP_LOGI("WIFI", "WIFI_ERR");
 						esp_wifi_stop();
 						break;
 						
 					case WIFI_REASON_AUTH_EXPIRE:
 						
 						//Auth expire
+						ESP_LOGI("WIFI", "WIFI_ERR");
 						esp_wifi_stop();
 						break;
 						
@@ -367,12 +390,13 @@ static void ip_event_handler(void *arg, esp_event_base_t event_base, int32_t eve
 		case IP_EVENT_STA_GOT_IP:
 			//ip_event_got_ip_t *event = (ip_event_got_ip_t *)event_data;
 			//Now its connected
-		
+			ESP_LOGI("IP", "EVENT_STA_GOT_IP");
 			wifi_status_flag = WIFI_CONNECT;
 			genericQueueStruct msg = { 
 				.event = uWifi_SUCCESCREDENTIALS,
 				.sender = uWIFI,
-				.reciver = uTINYOS
+				.reciver = uTINYOS,
+				.config.wifiCred = c,
 			};
 			
 			xQueueSend(uM2uT, &msg, 0);			

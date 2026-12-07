@@ -6,9 +6,9 @@
 #include <stdint.h>
 #include <stdbool.h>
 
-#define uWIFI_VECT 		0
-#define uHTTP_VECT		1
-#define uNVS_VECT 		2
+#define uWIFI_VECT 		1
+#define uHTTP_VECT		2
+#define uNVS_VECT 		0
 #define uOTA_VECT 		3
 
 
