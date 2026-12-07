@@ -1,0 +1,1 @@
+Este módulo tienen el fin de abstraer las entradas y salidas físicas del microchip.
