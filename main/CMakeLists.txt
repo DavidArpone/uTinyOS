@@ -8,6 +8,8 @@ idf_component_register(
     		uTinyOS
     		esp_driver_gpio
     		uWifiManager
+    		esp_timer 
+	    	esp_hw_support
     		
     	
 )

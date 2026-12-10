@@ -1,0 +1,30 @@
+<section class = "header">
+    uTinyOS | OTA Update
+</section>
+
+<section class = "ota-card">
+    
+    <div class="drop-zone" id="dropZone">
+        <p><strong>Arrastrá tu archivo .bin acá</strong></p>
+        <p>o hacé clic para seleccionarlo</p>
+        <input type="file" id="fileInput" accept=".bin" hidden>
+    </div>
+
+</section>
+
+<section class = "ota-actions">
+    
+    <div class="file-info" id="fileInfo">Ningún archivo seleccionado</div>
+
+    <button class="btn_form" id="uploadBtn" type="button" onclick="uploadFirmware()" disabled>
+        Actualizar Firmware
+    </button>
+
+    <div class="progress-wrap" id="progressWrap">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="status-text" id="statusText"></div>
+    
+
+</section>

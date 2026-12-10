@@ -5,4 +5,8 @@ cmake_minimum_required(VERSION 3.5)
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 project(uTinyOS)
 
-spiffs_create_partition_image(spiffs spiffs FLASH_IN_PROJECT)
+spiffs_create_partition_image(
+    uTinyOS_UI
+    "${CMAKE_CURRENT_LIST_DIR}/uTinyOS_UI"
+    FLASH_IN_PROJECT
+)

@@ -1,5 +1,86 @@
-/build
-/.settings
 
-.env
+# ==========================================
+# ESP-IDF
+# ==========================================
 
+# Build y archivos generados
+build/
+sdkconfig
+sdkconfig.old
+sdkconfig.backup
+dependencies.lock
+
+# Configuración local de compilación
+managed_components/
+
+# Archivos temporales de ESP-IDF
+*.map
+*.elf
+*.bin
+*.hex
+*.uf2
+*.o
+*.a
+*.d
+*.out
+
+# Archivos de particiones generados
+partition_table/
+
+# ==========================================
+# Python
+# ==========================================
+
+__pycache__/
+*$py.class
+
+# Entornos virtuales
+venv/
+.venv/
+env/
+ENV/
+
+# Distribución y paquetes
+dist/
+build/
+*.egg-info/
+
+# Herramientas
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ==========================================
+# Configuración local del configurador
+# ==========================================
+
+.uTinyOS/
+*.log
+*.tmp
+
+# ==========================================
+# VS Code
+# ==========================================
+
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+
+# ==========================================
+# Windows
+# ==========================================
+
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ==========================================
+# Sistema operativo
+# ==========================================
+
+.DS_Store
+.AppleDouble
+.LSOverride

@@ -8,9 +8,9 @@ fsServerStatus uSpiffs_mount(){
 	
 	esp_vfs_spiffs_conf_t conf = {
 		
-		.base_path = "/spiffs",
-		.partition_label = NULL,
-		.max_files = 5,
+		.base_path = "/uTinyOS_UI",
+		.partition_label = "uTinyOS_UI",
+		.max_files = 10,
 		.format_if_mount_failed = true
 		
 	};

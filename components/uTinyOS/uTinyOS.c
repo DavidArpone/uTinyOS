@@ -28,12 +28,12 @@ void start_uTinyOS(){
 	ESP_LOGI("START", "2 - Antes de SPIFFS");
 	uSpiffs_mount();
 
-	FILE *f = fopen("/spiffs/setWifi.html", "r");
+	FILE *f = fopen("/pages/home.html", "r");
 
 	if(f == NULL){
-	    ESP_LOGI("SPIFFS", "No se pudo abrir setWifi.html");
+	    ESP_LOGI("SPIFFS", "No se pudo abrir home.html");
 	} else {
-	    ESP_LOGI("SPIFFS", "setWifi.html encontrado");
+	    ESP_LOGI("SPIFFS", "home.html encontrado");
 	    fclose(f);
 	}
 
