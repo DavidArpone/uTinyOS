@@ -61,11 +61,21 @@ También se buscará generar una interfaz de comando de linea, en el módulo `uC
 
 Se documentará módulo a módulo las implementaciones y sus funcionalidades. 
 
-
-
 Es necesario configurar un archivo csv para especificar las particiones spiffs y OTA que vamos a utilizar. Además, a través de las configuraciones de IDF, establecemos el tamaño de la memoria del micro controlador.
 
 Para diseño, implementaciones y desarrollo, se utilizará una micro controlador Arduino Nano con ESP32-s3 con encapsulado u-blox NORA-W106, 512 KB de SRAM, 384 KB de ROM, 8 MB de PSRAM y 16 MB de memoria Flash externa.
+
+---
+
+## uTinyOS.py
+
+ Consiste en un constructor que realiza el seteo automático de los valores de idf. Por ejemplo, la frecuencia del reloj, la tabla de particiones y capacidad de memoria flash.
+
+Se ejecuta a través de la consola del esp-idf, en el directorio raíz, con el comando `>python uTinyOS.py `. 
+
+En el programa, a través de un desplegable, se seleccionara el modelo de esp32 que se desea flashear y se podra ver desplegada en la interfaz de consola la información automática que se busca como el puerto COMx, la memoria que avisa el esp, entre otros. 
+
+Una vez configurado, se dara inicio al flasheo a través del boton, y se podrá ir visualizando en la interfaz el progreso.
 
 ---
 
