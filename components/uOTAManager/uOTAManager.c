@@ -76,7 +76,8 @@ static void task_ota_manager(void *pvParameters) {
                 if (err == ESP_OK) {
                     ESP_LOGI("uOTA", "Bloque escrito correctamente");
                 } else {
-                    ESP_LOGE("uOTA", "No se pudo escribir el bloque");
+                    ESP_LOGE("uOTA", "No se pudo escribir el bloque (%u bytes): %s",
+                                         (unsigned)msg.config.ota.size, esp_err_to_name(err));
                     genericQueueStruct out_msg = {
                         .sender = uOTA,
                         .reciver = uTINYOS,
